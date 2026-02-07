@@ -129,48 +129,225 @@ button, a {
   width: 100%;
   height: 100%;
   background: radial-gradient(ellipse at center, #1a1a1e 0%, #09090b 100%);
+  will-change: width;
 }
 
-/* Slider styles */
+/* === MOTION VARIABLES === */
+:root {
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --motion-ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+  --motion-duration-quick: 0.18s;
+  --motion-duration-default: 0.25s;
+  --motion-duration-medium: 0.35s;
+  --motion-duration-slow: 0.5s;
+}
+
+/* === SMOOTH TRANSITIONS FOR ALL INTERACTIVE ELEMENTS === */
+button, a, .interactive {
+  transition: 
+    transform var(--motion-duration-quick) var(--motion-ease),
+    background-color var(--motion-duration-default) var(--motion-ease),
+    box-shadow var(--motion-duration-default) var(--motion-ease),
+    border-color var(--motion-duration-default) var(--motion-ease),
+    color var(--motion-duration-quick) var(--motion-ease-out),
+    opacity var(--motion-duration-default) var(--motion-ease);
+  will-change: transform;
+}
+
+/* === SLIDER STYLES === */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   background: transparent;
   cursor: pointer;
+  height: 24px;
+  padding: 8px 0;
 }
 
 input[type="range"]::-webkit-slider-track {
-  background: #27272a;
+  background: linear-gradient(90deg, #27272a 0%, #3f3f46 100%);
   height: 6px;
   border-radius: 3px;
+  transition: background var(--motion-duration-default) var(--motion-ease);
+}
+
+input[type="range"]:hover::-webkit-slider-track {
+  background: linear-gradient(90deg, #3f3f46 0%, #52525b 100%);
 }
 
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
   border-radius: 50%;
-  margin-top: -6px;
-  box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+  margin-top: -7px;
+  box-shadow: 
+    0 2px 8px rgba(139, 92, 246, 0.4),
+    0 0 0 0 rgba(139, 92, 246, 0);
+  transition: 
+    transform var(--motion-duration-quick) var(--motion-ease),
+    box-shadow var(--motion-duration-default) var(--motion-ease);
+  will-change: transform;
 }
 
-/* Loading spinner */
-@keyframes spin {
+input[type="range"]:hover::-webkit-slider-thumb {
+  transform: scale(1.1);
+  box-shadow: 
+    0 4px 16px rgba(139, 92, 246, 0.5),
+    0 0 0 4px rgba(139, 92, 246, 0.1);
+}
+
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(0.95);
+  box-shadow: 
+    0 2px 8px rgba(139, 92, 246, 0.6),
+    0 0 0 6px rgba(139, 92, 246, 0.15);
+}
+
+/* Firefox slider */
+input[type="range"]::-moz-range-track {
+  background: linear-gradient(90deg, #27272a 0%, #3f3f46 100%);
+  height: 6px;
+  border-radius: 3px;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  border-radius: 50%;
+  border: none;
+  box-shadow: 0 2px 8px rgba(139, 92, 246, 0.4);
+}
+
+/* === LOADING ANIMATIONS === */
+@keyframes breathe {
+  0%, 100% { 
+    opacity: 0.4; 
+    transform: scale(0.98);
+  }
+  50% { 
+    opacity: 1; 
+    transform: scale(1.02);
+  }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+.breathe {
+  animation: breathe 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.pulse-soft {
+  animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Remove harsh spinner - use soft pulse instead */
+@keyframes spin-soft {
   to { transform: rotate(360deg); }
 }
 
 .spinner {
-  animation: spin 1s linear infinite;
+  animation: spin-soft 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-/* Fade animations */
+/* === FADE ANIMATIONS === */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { 
+    opacity: 0; 
+    transform: translateY(8px) scale(0.98); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0) scale(1); 
+  }
+}
+
+@keyframes fadeOut {
+  from { 
+    opacity: 1; 
+    transform: translateY(0) scale(1); 
+  }
+  to { 
+    opacity: 0; 
+    transform: translateY(-4px) scale(0.99); 
+  }
 }
 
 .fade-in {
-  animation: fadeIn 0.3s ease forwards;
+  animation: fadeIn var(--motion-duration-medium) var(--motion-ease) forwards;
 }
+
+.fade-out {
+  animation: fadeOut var(--motion-duration-default) var(--motion-ease-in) forwards;
+}
+
+/* === HOVER LIFT EFFECT === */
+.hover-lift {
+  transition: 
+    transform var(--motion-duration-default) var(--motion-ease),
+    box-shadow var(--motion-duration-default) var(--motion-ease);
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.hover-lift:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* === MICRO PRESS EFFECT === */
+.press-effect {
+  transition: transform var(--motion-duration-quick) var(--motion-ease);
+}
+
+.press-effect:active {
+  transform: scale(0.97);
+}
+
+/* === GLOW EFFECT === */
+.glow-on-hover {
+  position: relative;
+}
+
+.glow-on-hover::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(139, 92, 246, 0.3));
+  opacity: 0;
+  z-index: -1;
+  filter: blur(8px);
+  transition: opacity var(--motion-duration-default) var(--motion-ease);
+}
+
+.glow-on-hover:hover::after {
+  opacity: 1;
+}
+
+/* === DISABLED STATE === */
+button:disabled,
+.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none !important;
+}
+
+/* === GPU ACCELERATION HINTS === */
+.gpu-accelerated {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
