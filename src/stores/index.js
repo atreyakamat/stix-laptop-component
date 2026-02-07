@@ -1,5 +1,8 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { STYLE_MODES, getStyleMode, applyStyleToSticker } from '../lib/styleModes'
+import { LIGHTING_PRESETS, getLightingPreset } from '../lib/lightingPresets'
+import { generateMagneticZones } from '../lib/magneticZones'
 
 // Auth Store
 export const useAuthStore = create(
@@ -136,26 +139,65 @@ export const usePreviewStore = create((set, get) => ({
   placedStickers: [],
   activeStickerId: null,
 
+  // Style Mode
+  styleMode: STYLE_MODES.MINIMAL,
+  
+  // Lighting Preset
+  lightingPreset: LIGHTING_PRESETS.STUDIO,
+  
+  // Magnetic Zones
+  magneticEnabled: true,
+  showMagneticZones: false,
+
+  // Before/After comparison
+  showBeforeAfter: false,
+  beforeAfterPosition: 50, // percentage
+
   // Camera
   cameraPosition: [0, 3, 5],
   cameraTarget: [0, 0, 0],
 
+  // Z-index for sticker layering
+  stickerZIndex: 0,
+
   // Actions
   setLaptopSize: (size) => set({ selectedLaptopSize: size }),
+  
+  setStyleMode: (mode) => set({ styleMode: mode }),
+  
+  setLightingPreset: (preset) => set({ lightingPreset: preset }),
+  
+  toggleMagnetic: () => set(state => ({ magneticEnabled: !state.magneticEnabled })),
+  
+  toggleMagneticZones: () => set(state => ({ showMagneticZones: !state.showMagneticZones })),
+  
+  toggleBeforeAfter: () => set(state => ({ showBeforeAfter: !state.showBeforeAfter })),
+  
+  setBeforeAfterPosition: (position) => set({ beforeAfterPosition: position }),
 
   addPlacedSticker: (sticker) => {
-    const newSticker = {
+    const state = get()
+    const styleConfig = getStyleMode(state.styleMode)
+    
+    // Apply style mode settings
+    let newSticker = {
       id: crypto.randomUUID(),
       stickerId: sticker.id,
       src: sticker.src,
       position: [0, 0.06, 0],
       rotation: [0, 0, 0],
-      scale: 0.5,
+      scale: styleConfig.settings.scaleDefault,
+      zIndex: state.stickerZIndex,
       createdAt: Date.now()
     }
+    
+    // Apply rotation variance from style mode
+    newSticker = applyStyleToSticker(newSticker, state.styleMode, state.placedStickers)
+    
     set({ 
-      placedStickers: [...get().placedStickers, newSticker],
-      activeStickerId: newSticker.id
+      placedStickers: [...state.placedStickers, newSticker],
+      activeStickerId: newSticker.id,
+      stickerZIndex: state.stickerZIndex + 1
     })
     return newSticker
   },
@@ -177,12 +219,42 @@ export const usePreviewStore = create((set, get) => ({
 
   setActiveSticker: (id) => set({ activeStickerId: id }),
 
-  clearPlacedStickers: () => set({ placedStickers: [], activeStickerId: null }),
+  clearPlacedStickers: () => set({ placedStickers: [], activeStickerId: null, stickerZIndex: 0 }),
+
+  // Bring sticker to front
+  bringToFront: (id) => {
+    const state = get()
+    const newZIndex = state.stickerZIndex + 1
+    set({
+      placedStickers: state.placedStickers.map(s =>
+        s.id === id ? { ...s, zIndex: newZIndex } : s
+      ),
+      stickerZIndex: newZIndex
+    })
+  },
+
+  // Send sticker to back
+  sendToBack: (id) => {
+    const state = get()
+    const minZIndex = Math.min(...state.placedStickers.map(s => s.zIndex || 0))
+    set({
+      placedStickers: state.placedStickers.map(s =>
+        s.id === id ? { ...s, zIndex: minZIndex - 1 } : s
+      )
+    })
+  },
 
   // Get active sticker data
   getActiveSticker: () => {
     const state = get()
     return state.placedStickers.find(s => s.id === state.activeStickerId)
+  },
+  
+  // Get magnetic zones for current laptop
+  getMagneticZones: () => {
+    const state = get()
+    const dimensions = state.laptopSizes[state.selectedLaptopSize]
+    return generateMagneticZones(dimensions)
   }
 }))
 
@@ -199,6 +271,9 @@ export const useSavedPreviewsStore = create(
           name: name || `Preview ${get().previews.length + 1}`,
           laptopSize: previewState.selectedLaptopSize,
           stickers: previewState.placedStickers.map(s => ({ ...s })),
+          styleMode: previewState.styleMode,
+          lightingPreset: previewState.lightingPreset,
+          thumbnail: null, // Will be populated by export function
           createdAt: Date.now(),
           updatedAt: Date.now()
         }
@@ -212,6 +287,8 @@ export const useSavedPreviewsStore = create(
           usePreviewStore.setState({
             selectedLaptopSize: preview.laptopSize,
             placedStickers: preview.stickers.map(s => ({ ...s })),
+            styleMode: preview.styleMode || STYLE_MODES.MINIMAL,
+            lightingPreset: preview.lightingPreset || LIGHTING_PRESETS.STUDIO,
             activeStickerId: null
           })
         }

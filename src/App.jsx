@@ -1,5 +1,8 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useAuthStore } from './stores'
+import { pageTransition } from './lib/motion'
+import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import DashboardPage from './pages/DashboardPage'
@@ -27,16 +30,41 @@ const PublicRoute = ({ children }) => {
   return children
 }
 
-function App() {
+// Page wrapper for smooth transitions
+const PageWrapper = ({ children }) => (
+  <motion.div
+    initial={pageTransition.initial}
+    animate={pageTransition.animate}
+    exit={pageTransition.exit}
+    className="h-full w-full"
+  >
+    {children}
+  </motion.div>
+)
+
+// Animated Routes Component
+const AnimatedRoutes = () => {
+  const location = useLocation()
+  
   return (
-    <BrowserRouter>
-      <Routes>
+    <AnimatePresence mode="wait" initial={false}>
+      <Routes location={location} key={location.pathname}>
         {/* Public Routes */}
+        <Route 
+          path="/" 
+          element={
+            <PageWrapper>
+              <LandingPage />
+            </PageWrapper>
+          } 
+        />
         <Route 
           path="/login" 
           element={
             <PublicRoute>
-              <LoginPage />
+              <PageWrapper>
+                <LoginPage />
+              </PageWrapper>
             </PublicRoute>
           } 
         />
@@ -44,7 +72,9 @@ function App() {
           path="/signup" 
           element={
             <PublicRoute>
-              <SignupPage />
+              <PageWrapper>
+                <SignupPage />
+              </PageWrapper>
             </PublicRoute>
           } 
         />
@@ -54,7 +84,9 @@ function App() {
           path="/app" 
           element={
             <ProtectedRoute>
-              <DashboardPage />
+              <PageWrapper>
+                <DashboardPage />
+              </PageWrapper>
             </ProtectedRoute>
           } 
         />
@@ -62,7 +94,9 @@ function App() {
           path="/app/preview" 
           element={
             <ProtectedRoute>
-              <PreviewPage />
+              <PageWrapper>
+                <PreviewPage />
+              </PageWrapper>
             </ProtectedRoute>
           } 
         />
@@ -70,15 +104,24 @@ function App() {
           path="/app/preview/:previewId" 
           element={
             <ProtectedRoute>
-              <PreviewPage />
+              <PageWrapper>
+                <PreviewPage />
+              </PageWrapper>
             </ProtectedRoute>
           } 
         />
 
         {/* Default redirect */}
-        <Route path="/" element={<Navigate to="/login" replace />} />
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+    </AnimatePresence>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AnimatedRoutes />
     </BrowserRouter>
   )
 }
