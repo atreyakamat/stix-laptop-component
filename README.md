@@ -35,9 +35,36 @@ Visit [http://localhost:3000](http://localhost:3000) to see the app.
 
 ## 🌐 Deploy & Embed
 
-This project is ready to deploy and embed in your website!
+This project is ready to deploy to Netlify with one command!
 
 ### Deploy Options
+
+#### Quick Deploy (Recommended)
+
+**Option 1: One Command Deploy**
+```bash
+# Windows
+deploy-netlify.bat
+
+# Mac/Linux
+chmod +x deploy-netlify.sh
+./deploy-netlify.sh
+```
+
+**Option 2: Drag & Drop**
+```bash
+npm run build
+# Then drag the 'dist' folder to netlify.com
+```
+
+**Option 3: GitHub Integration**
+- Push to GitHub
+- Connect repository at netlify.com
+- Auto-deploys on every push!
+
+See **[NETLIFY_DEPLOY.md](NETLIFY_DEPLOY.md)** for detailed instructions.
+
+### Other Hosting
 
 - **Vercel** (Recommended): `npm run deploy:vercel`
 - **Netlify**: `npm run deploy:netlify`
