@@ -2,12 +2,13 @@
 # Optimized for React + Vite + Three.js
 
 [build]
-  command = "npm run build"
+  command = "npm ci && npm run build"
   publish = "dist"
 
 # Node version
 [build.environment]
   NODE_VERSION = "18"
+  NPM_FLAGS = "--legacy-peer-deps"
 
 # Redirects for React Router (SPA)
 [[redirects]]
