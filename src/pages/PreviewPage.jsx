@@ -146,11 +146,13 @@ const PreviewPage = () => {
           <Canvas
             shadows
             dpr={[1, 2]}
+            performance={{ min: 0.5 }}
             gl={{ 
               antialias: true, 
               alpha: true,
               powerPreference: 'high-performance',
               stencil: false,
+              depth: true
             }}
             onPointerMissed={() => setActiveSticker(null)}
           >
@@ -184,14 +186,14 @@ const PreviewPage = () => {
               <OrbitControls
                 ref={controlsRef}
                 enablePan={false}
-                minPolarAngle={Math.PI / 6}
-                maxPolarAngle={Math.PI / 2.2}
+                minPolarAngle={0}
+                maxPolarAngle={Math.PI}
                 minDistance={3}
                 maxDistance={12}
                 enableDamping={true}
-                dampingFactor={cameraConfig.orbitDamping}
-                rotateSpeed={cameraConfig.orbitSpeed}
-                zoomSpeed={cameraConfig.zoomSpeed}
+                dampingFactor={0.08}
+                rotateSpeed={0.6}
+                zoomSpeed={0.8}
               />
             </Suspense>
           </Canvas>

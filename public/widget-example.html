@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Widget Example - Laptop Sticker Preview</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      color: white;
+      margin-bottom: 10px;
+      font-size: 2.5rem;
+    }
+    
+    .subtitle {
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 30px;
+      font-size: 1.1rem;
+    }
+    
+    .widget-container {
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      margin-bottom: 30px;
+    }
+    
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    
+    input {
+      flex: 1;
+      min-width: 300px;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    button {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      background: #667eea;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 14px;
+    }
+    
+    button:hover {
+      background: #5568d3;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .size-buttons {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .size-btn {
+      padding: 10px 20px;
+      background: white;
+      border: 2px solid #e0e0e0;
+      color: #333;
+    }
+    
+    .size-btn:hover {
+      background: #f5f5f5;
+      border-color: #667eea;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    .info-box {
+      background: #e3f2fd;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 20px;
+      border-left: 4px solid #2196f3;
+    }
+    
+    .info-box h3 {
+      margin-top: 0;
+      color: #1976d2;
+    }
+    
+    .code {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: 'Monaco', 'Consolas', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 15px 0;
+    }
+    
+    .event-log {
+      max-height: 200px;
+      overflow-y: auto;
+      background: #f5f5f5;
+      padding: 15px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 12px;
+    }
+    
+    .event-item {
+      padding: 4px 0;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .event-item:last-child {
+      border-bottom: none;
+    }
+    
+    .timestamp {
+      color: #666;
+      margin-right: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎨 Sticker Preview Widget</h1>
+    <p class="subtitle">Easy JavaScript widget for embedding laptop sticker previews</p>
+    
+    <div class="widget-container">
+      <h2>Live Widget Demo</h2>
+      <div class="controls">
+        <input 
+          type="text" 
+          id="stickerInput" 
+          placeholder="Enter sticker image URL"
+          value="https://example.com/sticker.png"
+        >
+        <button onclick="updateSticker()">Update Sticker</button>
+      </div>
+      
+      <div class="controls">
+        <div class="size-buttons">
+          <button class="size-btn" onclick="updateSize(13)">13" Laptop</button>
+          <button class="size-btn" onclick="updateSize(14)">14" Laptop</button>
+          <button class="size-btn" onclick="updateSize(15)">15" Laptop</button>
+          <button class="size-btn" onclick="updateSize(16)">16" Laptop</button>
+        </div>
+        <button onclick="getState()">Get State</button>
+      </div>
+      
+      <!-- Widget will be embedded here -->
+      <div 
+        id="preview-widget"
+        data-sticker-preview
+        data-sticker="https://example.com/sticker.png"
+        data-laptop-size="14"
+        data-theme="light"
+        data-height="600px">
+      </div>
+      
+      <div class="info-box">
+        <h3>📊 Event Log</h3>
+        <div class="event-log" id="eventLog">
+          <div class="event-item">Waiting for events...</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="widget-container">
+      <h2>📦 Installation</h2>
+      <p>Add this script tag to your HTML:</p>
+      <div class="code">&lt;script src="https://your-domain.com/widget.js"&gt;&lt;/script&gt;</div>
+    </div>
+    
+    <div class="widget-container">
+      <h2>🚀 Usage</h2>
+      
+      <h3>Method 1: Auto-initialization (Easiest)</h3>
+      <div class="code">&lt;!-- Add the widget script --&gt;
+&lt;script src="https://your-domain.com/widget.js"&gt;&lt;/script&gt;
+
+&lt;!-- Create a container with data attributes --&gt;
+&lt;div data-sticker-preview
+     data-sticker="https://example.com/sticker.png"
+     data-laptop-size="14"
+     data-theme="light"
+     data-height="600px"&gt;
+&lt;/div&gt;
+
+&lt;!-- Widget auto-initializes on page load --&gt;</div>
+      
+      <h3>Method 2: Manual initialization</h3>
+      <div class="code">&lt;script src="https://your-domain.com/widget.js"&gt;&lt;/script&gt;
+
+&lt;div id="my-preview" 
+     data-sticker-preview
+     data-sticker="https://example.com/sticker.png"&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+  // Manual init with custom base URL
+  StickerPreview.init({
+    baseUrl: 'https://your-deployed-url.com'
+  });
+&lt;/script&gt;</div>
+      
+      <h3>Method 3: Programmatic control</h3>
+      <div class="code">&lt;script&gt;
+  const container = document.getElementById('my-preview');
+  
+  // Update sticker
+  StickerPreview.updateSticker(container, 'https://new-sticker.png');
+  
+  // Update laptop size
+  StickerPreview.updateLaptopSize(container, 15);
+  
+  // Get current state
+  StickerPreview.getState(container, (state) => {
+    console.log('Current state:', state);
+  });
+  
+  // Listen for events
+  container.addEventListener('stickerPreviewReady', () => {
+    console.log('Widget is ready!');
+  });
+  
+  container.addEventListener('stickerPreviewUpdate', (e) => {
+    console.log('State updated:', e.detail);
+  });
+&lt;/script&gt;</div>
+    </div>
+    
+    <div class="widget-container">
+      <h2>⚙️ Options</h2>
+      <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr style="background: #f5f5f5; text-align: left;">
+            <th style="padding: 12px;">Attribute</th>
+            <th style="padding: 12px;">Description</th>
+            <th style="padding: 12px;">Default</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom: 1px solid #e0e0e0;">
+            <td style="padding: 12px;"><code>data-sticker-preview</code></td>
+            <td style="padding: 12px;">Required marker to identify widget containers</td>
+            <td style="padding: 12px;">-</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #e0e0e0;">
+            <td style="padding: 12px;"><code>data-sticker</code></td>
+            <td style="padding: 12px;">URL of the sticker image</td>
+            <td style="padding: 12px;">''</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #e0e0e0;">
+            <td style="padding: 12px;"><code>data-laptop-size</code></td>
+            <td style="padding: 12px;">Laptop screen size (13, 14, 15, or 16)</td>
+            <td style="padding: 12px;">14</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #e0e0e0;">
+            <td style="padding: 12px;"><code>data-theme</code></td>
+            <td style="padding: 12px;">UI theme (light or dark)</td>
+            <td style="padding: 12px;">light</td>
+          </tr>
+          <tr>
+            <td style="padding: 12px;"><code>data-height</code></td>
+            <td style="padding: 12px;">Widget height (any CSS value)</td>
+            <td style="padding: 12px;">600px</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Load the widget script -->
+  <script src="widget.js"></script>
+  
+  <script>
+    // Get container reference
+    const container = document.getElementById('preview-widget');
+    const eventLog = document.getElementById('eventLog');
+    const stickerInput = document.getElementById('stickerInput');
+    
+    // Function to log events
+    function logEvent(message) {
+      const timestamp = new Date().toLocaleTimeString();
+      const eventItem = document.createElement('div');
+      eventItem.className = 'event-item';
+      eventItem.innerHTML = `<span class="timestamp">${timestamp}</span>${message}`;
+      eventLog.insertBefore(eventItem, eventLog.firstChild);
+      
+      // Keep only last 20 events
+      while (eventLog.children.length > 20) {
+        eventLog.removeChild(eventLog.lastChild);
+      }
+    }
+    
+    // Listen for widget events
+    container.addEventListener('stickerPreviewReady', () => {
+      logEvent('✅ Widget ready');
+    });
+    
+    container.addEventListener('stickerPreviewUpdate', (e) => {
+      logEvent(`📊 State updated: ${JSON.stringify(e.detail)}`);
+    });
+    
+    // Control functions
+    function updateSticker() {
+      const url = stickerInput.value;
+      if (url) {
+        StickerPreview.updateSticker(container, url);
+        logEvent(`🖼️ Updated sticker: ${url}`);
+      }
+    }
+    
+    function updateSize(size) {
+      StickerPreview.updateLaptopSize(container, size);
+      logEvent(`💻 Changed laptop size to ${size}"`);
+    }
+    
+    function getState() {
+      StickerPreview.getState(container, (state) => {
+        logEvent(`📋 Current state: ${JSON.stringify(state, null, 2)}`);
+        console.log('Current state:', state);
+      });
+    }
+    
+    // Allow Enter key in input
+    stickerInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') updateSticker();
+    });
+    
+    // Initialize widget
+    StickerPreview.init({
+      baseUrl: 'http://localhost:3000' // Update this to your deployed URL
+    });
+    
+    logEvent('🚀 Widget script loaded');
+  </script>
+</body>
+</html>

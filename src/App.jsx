@@ -7,6 +7,7 @@ import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import DashboardPage from './pages/DashboardPage'
 import PreviewPage from './pages/PreviewPage'
+import EmbedPage from './pages/EmbedPage'
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -49,6 +50,9 @@ const AnimatedRoutes = () => {
   return (
     <AnimatePresence mode="wait" initial={false}>
       <Routes location={location} key={location.pathname}>
+        {/* Embed Route - No auth, no animations */}
+        <Route path="/embed" element={<EmbedPage />} />
+
         {/* Public Routes */}
         <Route 
           path="/" 

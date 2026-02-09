@@ -36,12 +36,15 @@ const StickerMesh = ({ sticker, laptopDimensions }) => {
   // Get magnetic zones
   const magneticZones = useMemo(() => getMagneticZones(), [getMagneticZones, laptopDimensions])
 
-  // Configure texture
+  // Configure texture for performance
   useEffect(() => {
     if (texture) {
       texture.colorSpace = THREE.SRGBColorSpace
-      texture.minFilter = THREE.LinearFilter
+      texture.minFilter = THREE.LinearMipmapLinearFilter
       texture.magFilter = THREE.LinearFilter
+      texture.anisotropy = 4
+      texture.generateMipmaps = true
+      texture.needsUpdate = true
     }
   }, [texture])
 
@@ -55,22 +58,20 @@ const StickerMesh = ({ sticker, laptopDimensions }) => {
     }
   }, [texture, sticker.scale])
 
-  // Smooth animation loop
+  // Optimized smooth animation loop
   useFrame((state, delta) => {
     if (!meshRef.current) return
 
+    // Cap delta for consistent performance
+    const cappedDelta = Math.min(delta, 0.1)
+    
     // === POSITION INTERPOLATION WITH INERTIA ===
     const targetPos = targetPosition.current
     const currentPos = meshRef.current.position
     
-    // During drag: faster response
-    // After drag: smooth settling with momentum
-    const lerpFactor = isDragging ? lerpFactors.fast : lerpFactors.default
-    
-    // Calculate velocity for momentum
-    if (!isDragging) {
-      velocityRef.current.subVectors(targetPos, currentPos).multiplyScalar(lerpFactor)
-    }
+    // Adaptive lerp factor based on state and frame time
+    const baseLerpFactor = isDragging ? 0.25 : 0.12
+    const lerpFactor = Math.min(baseLerpFactor * (cappedDelta * 60), 1)
     
     currentPos.lerp(targetPos, lerpFactor)
     
@@ -86,7 +87,7 @@ const StickerMesh = ({ sticker, laptopDimensions }) => {
     currentScale.current = THREE.MathUtils.lerp(
       currentScale.current, 
       targetScale, 
-      lerpFactors.fast
+      0.15
     )
     meshRef.current.scale.setScalar(currentScale.current)
     
@@ -101,7 +102,7 @@ const StickerMesh = ({ sticker, laptopDimensions }) => {
     currentLift.current = THREE.MathUtils.lerp(
       currentLift.current,
       targetLift,
-      lerpFactors.default
+      0.12
     )
     
     // === ROTATION ===
@@ -109,28 +110,29 @@ const StickerMesh = ({ sticker, laptopDimensions }) => {
     meshRef.current.rotation.z = THREE.MathUtils.lerp(
       meshRef.current.rotation.z,
       targetRotation,
-      lerpFactors.default
+      0.12
     )
     
-    // === SHADOW ANIMATION ===
+    // === SHADOW ANIMATION (optimized) ===
     if (shadowRef.current) {
       // Shadow gets larger/softer when lifted
       const shadowScale = 1 + currentLift.current * 3
       shadowRef.current.scale.setScalar(shadowScale)
+      const targetShadowOpacity = isDragging ? 0.4 : 0.2
       shadowRef.current.material.opacity = THREE.MathUtils.lerp(
         shadowRef.current.material.opacity,
-        isDragging ? 0.4 : 0.2,
-        lerpFactors.default
+        targetShadowOpacity,
+        0.1
       )
     }
     
-    // === SELECTION GLOW ===
+    // === SELECTION GLOW (optimized) ===
     if (glowRef.current) {
       const targetOpacity = isActive ? 0.4 : 0
       glowRef.current.material.opacity = THREE.MathUtils.lerp(
         glowRef.current.material.opacity,
         targetOpacity,
-        lerpFactors.default
+        0.15
       )
     }
   })
@@ -168,12 +170,12 @@ const StickerMesh = ({ sticker, laptopDimensions }) => {
       
       // Project mouse to laptop surface plane
       const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -laptopDimensions.depth / 2 - 0.01)
-      const raycaster = new THREE.Raycaster()
       const mouse = new THREE.Vector2(
         (e.clientX / window.innerWidth) * 2 - 1,
         -(e.clientY / window.innerHeight) * 2 + 1
       )
       
+      const raycaster = new THREE.Raycaster()
       raycaster.setFromCamera(mouse, camera)
       const intersection = new THREE.Vector3()
       raycaster.ray.intersectPlane(plane, intersection)
@@ -185,14 +187,8 @@ const StickerMesh = ({ sticker, laptopDimensions }) => {
         
         // Soft clamp - resistance at edges
         const softClamp = (value, min, max) => {
-          if (value < min) {
-            const overshoot = min - value
-            return min - overshoot * 0.3 // Allow slight overshoot with resistance
-          }
-          if (value > max) {
-            const overshoot = value - max
-            return max + overshoot * 0.3
-          }
+          if (value < min) return min - (min - value) * 0.3
+          if (value > max) return max + (value - max) * 0.3
           return value
         }
         
@@ -212,7 +208,7 @@ const StickerMesh = ({ sticker, laptopDimensions }) => {
           setNearestZone(pull.nearestZone)
         }
         
-        // Update target (visual interpolation happens in useFrame)
+        // Directly update target for immediate response
         targetPosition.current.set(newX, sticker.position[1], newZ)
       }
     }
@@ -267,6 +263,7 @@ const StickerMesh = ({ sticker, laptopDimensions }) => {
           metalness={0.05}
           roughness={0.9}
           envMapIntensity={0.3}
+          toneMapped={false}
         />
       </mesh>
 
