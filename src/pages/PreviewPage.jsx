@@ -178,6 +178,7 @@ const PreviewPage = () => {
                     key={sticker.id}
                     sticker={sticker}
                     laptopDimensions={laptopDimensions}
+                    controlsRef={controlsRef}
                   />
                 ))}
               </AnimatePresence>
