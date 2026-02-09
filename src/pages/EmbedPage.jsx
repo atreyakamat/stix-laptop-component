@@ -180,7 +180,7 @@ const EmbedPage = () => {
               key={sticker.id}
               sticker={sticker}
               laptopDimensions={laptopDimensions}
-              isActive={false}
+              controlsRef={controlsRef}
             />
           ))}
         </Suspense>

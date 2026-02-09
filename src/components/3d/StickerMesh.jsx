@@ -6,7 +6,7 @@ import { lerpFactors, idleConfig } from '../../lib/motion'
 import { calculateMagneticPull } from '../../lib/magneticZones'
 import * as THREE from 'three'
 
-const StickerMesh = ({ sticker, laptopDimensions }) => {
+const StickerMesh = ({ sticker, laptopDimensions, controlsRef }) => {
   const meshRef = useRef()
   const shadowRef = useRef()
   const glowRef = useRef()
@@ -48,13 +48,33 @@ const StickerMesh = ({ sticker, laptopDimensions }) => {
     }
   }, [texture])
 
-  // Memoize dimensions
+  // Memoize dimensions - respect actual image boundaries
   const dimensions = useMemo(() => {
-    const aspectRatio = texture ? texture.image.width / texture.image.height : 1
-    const baseSize = 0.6
-    return {
-      width: baseSize * sticker.scale * aspectRatio,
-      height: baseSize * sticker.scale
+    if (!texture || !texture.image) {
+      return { width: 0.6 * sticker.scale, height: 0.6 * sticker.scale }
+    }
+    
+    const imgWidth = texture.image.width
+    const imgHeight = texture.image.height
+    const aspectRatio = imgWidth / imgHeight
+    
+    // Base size in 3D units (adjust this to control overall sticker size)
+    const baseSize = 0.8
+    
+    // If image is wider than tall, constrain by width
+    // If image is taller than wide, constrain by height
+    if (aspectRatio >= 1) {
+      // Landscape or square
+      return {
+        width: baseSize * sticker.scale,
+        height: (baseSize / aspectRatio) * sticker.scale
+      }
+    } else {
+      // Portrait
+      return {
+        width: (baseSize * aspectRatio) * sticker.scale,
+        height: baseSize * sticker.scale
+      }
     }
   }, [texture, sticker.scale])
 
@@ -69,8 +89,8 @@ const StickerMesh = ({ sticker, laptopDimensions }) => {
     const targetPos = targetPosition.current
     const currentPos = meshRef.current.position
     
-    // Adaptive lerp factor based on state and frame time
-    const baseLerpFactor = isDragging ? 0.25 : 0.12
+    // Smoother adaptive lerp - higher values for instant drag feel
+    const baseLerpFactor = isDragging ? 0.35 : 0.15
     const lerpFactor = Math.min(baseLerpFactor * (cappedDelta * 60), 1)
     
     currentPos.lerp(targetPos, lerpFactor)
@@ -87,7 +107,7 @@ const StickerMesh = ({ sticker, laptopDimensions }) => {
     currentScale.current = THREE.MathUtils.lerp(
       currentScale.current, 
       targetScale, 
-      0.15
+      0.2
     )
     meshRef.current.scale.setScalar(currentScale.current)
     
@@ -102,7 +122,7 @@ const StickerMesh = ({ sticker, laptopDimensions }) => {
     currentLift.current = THREE.MathUtils.lerp(
       currentLift.current,
       targetLift,
-      0.12
+      0.18
     )
     
     // === ROTATION ===
@@ -110,7 +130,7 @@ const StickerMesh = ({ sticker, laptopDimensions }) => {
     meshRef.current.rotation.z = THREE.MathUtils.lerp(
       meshRef.current.rotation.z,
       targetRotation,
-      0.12
+      0.15
     )
     
     // === SHADOW ANIMATION (optimized) ===
@@ -143,6 +163,11 @@ const StickerMesh = ({ sticker, laptopDimensions }) => {
     setActiveSticker(sticker.id)
     dragStartPos.current.copy(e.point)
     gl.domElement.style.cursor = 'grabbing'
+    
+    // Disable OrbitControls to prevent laptop rotation during drag
+    if (controlsRef?.current) {
+      controlsRef.current.enabled = false
+    }
   }
 
   const handlePointerUp = (e) => {
@@ -150,6 +175,11 @@ const StickerMesh = ({ sticker, laptopDimensions }) => {
       setIsDragging(false)
       setNearestZone(null)
       gl.domElement.style.cursor = isHovered ? 'grab' : 'auto'
+      
+      // Re-enable OrbitControls
+      if (controlsRef?.current) {
+        controlsRef.current.enabled = true
+      }
       
       // If near a magnetic zone, snap to it
       if (magneticEnabled && nearestZone) {
