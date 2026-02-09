@@ -11,14 +11,18 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    minify: 'esbuild',
+    target: 'es2015',
     rollupOptions: {
       output: {
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           'three-vendor': ['three', '@react-three/fiber', '@react-three/drei'],
+          'animation-vendor': ['framer-motion', 'zustand'],
         },
       },
     },
+    chunkSizeWarningLimit: 1000,
   },
   // Base path for deployment (update this based on your hosting)
   // For root domain: base: '/'
